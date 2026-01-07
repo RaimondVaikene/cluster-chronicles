@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: backend-monitor
+  namespace: monitoring
+  labels:
+    release: mon             # <--- See on Pilet (Prometheus nõuab seda)
+spec:
+  selector:
+    matchLabels:
+      app: backend           # <--- See on Sihtmärk (Sinu Service silt)
+  namespaceSelector:
+    matchNames:
+    - app-space              # <--- Kus sihtmärk asub
+  endpoints:
+  - port: api-port           # <--- See peab klappima Service pordi nimega
+    path: /metrics
+    interval: 15s

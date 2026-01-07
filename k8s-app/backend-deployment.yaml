@@ -15,7 +15,8 @@ spec:
     spec:
       containers:
       - name: backend
-        image: nginx:alpine
+        image: backend:latest  # <--- Sinu Siliconi pilt
+        imagePullPolicy: IfNotPresent # <--- Ära unusta seda!
         ports:
         - containerPort: 3000
         resources:
@@ -28,10 +29,13 @@ kind: Service
 metadata:
   name: backend-service
   namespace: app-space
+  labels:
+    app: backend        # See peab kindlasti olemas olema!
 spec:
   selector:
     app: backend
   ports:
-    - protocol: TCP
+    - name: api-port    # <--- LISASIME SELLE REA (Pordi nimi)
+      protocol: TCP
       port: 3000
       targetPort: 3000

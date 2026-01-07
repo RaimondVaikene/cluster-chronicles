@@ -15,7 +15,8 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: nginx:alpine
+        image: frontend:latest # <--- Sinu Siliconi pilt
+        imagePullPolicy: IfNotPresent # <--- Ära unusta seda!
         ports:
         - containerPort: 80
         resources:
