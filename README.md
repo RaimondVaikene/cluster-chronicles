@@ -14,15 +14,41 @@ This project documents the successful migration of a legacy infrastructure (Fron
 
 ##  Project Structure
 
+📂 backend/
 
-.
-├── backend/            # Node.js backend source code & Dockerfile
-├── frontend/           # React frontend source code, Nginx config & Dockerfile
-├── cicd/               # Jenkins pipelines and configuration
-├── k8s-app/            # Application Manifests (Deployment, Service, Ingress)
-├── k8s-infra/          # Infrastructure Manifests (Namespaces, Storage, RBAC)
-└── k8s-monitoring/     # Observability Manifests (Prometheus Rules, Fluent Bit Config)
+Description: Node.js backend source code & Dockerfile.
 
+Role: Handles the business logic and API layer.
+
+📂 frontend/
+
+Description: React frontend source code, Nginx config & Dockerfile.
+
+Role: The User Interface that communicates with the backend via Ingress.
+
+📂 cicd/
+
+Description: Jenkins pipelines and configuration.
+
+Role: Automates the build, test, and deployment process (CI/CD).
+
+📂 k8s-app/
+
+Description: Application Manifests (Deployment, Service, Ingress).
+
+Role: Defines how the apps run in the cluster and are exposed to the internet.
+
+📂 k8s-infra/
+
+Description: Infrastructure Manifests (Namespaces, Storage, RBAC).
+
+Role: The cluster foundation; handles namespaces, data persistence, and permissions.
+
+📂 k8s-monitoring/
+
+Description: Observability Manifests (Prometheus Rules, Fluent Bit Config).
+
+Role: The "eyes and ears" of the system; handles metric-based alerts and log collection.
 
 
 ##  Quick Start Guide
