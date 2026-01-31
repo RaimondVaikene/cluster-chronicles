@@ -15,8 +15,8 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: frontend:latest # <--- Sinu Siliconi pilt
-        imagePullPolicy: IfNotPresent # <--- Ära unusta seda!
+        image: frontend:latest 
+        imagePullPolicy: IfNotPresent 
         ports:
         - containerPort: 80
         resources:

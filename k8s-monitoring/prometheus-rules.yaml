@@ -3,29 +3,88 @@ kind: PrometheusRule
 metadata:
   name: infrastructure-alerts
   namespace: monitoring
+  labels:
+    release: mon                  
+    app: kube-prometheus-stack
 spec:
   groups:
   - name: node-alerts
     rules:
+    # 1. Node CPU > 80% (5 min)
     - alert: NodeCPUUsage80
       expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
       for: 5m
       labels:
         severity: warning
+      annotations:
+        summary: "Node {{ $labels.instance }} CPU usage high"
+
+    # 2. Node Memory > 90% (5 min)
     - alert: NodeMemoryUsage90
       expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 90
       for: 5m
       labels:
         severity: critical
-  - name: pod-alerts
-    rules:
-    - alert: PodFrequentRestarts
-      expr: rate(kube_pod_container_status_restarts_total[15m]) > 3
+      annotations:
+        summary: "Node {{ $labels.instance }} memory usage high"
+
+    # 3. Node Disk Space < 20% 
+    - alert: NodeDiskSpaceLow
+      expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100 < 20
       for: 5m
       labels:
         severity: warning
+      annotations:
+        summary: "Node {{ $labels.instance }} disk space low"
+
+  - name: pod-alerts
+    rules:
+    # 4. Pod restarts > 3 times in 15 min
+    - alert: PodFrequentRestarts
+      expr: increase(kube_pod_container_status_restarts_total[15m]) > 3
+      for: 1m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Pod {{ $labels.pod }} restarting frequently"
+
+    # 5. Container Memory > 80% limit
     - alert: ContainerMemoryHigh
       expr: container_memory_usage_bytes / container_spec_memory_limit_bytes > 0.8
       for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Container memory usage high"
+
+    # 6. Pod Pending > 5 min 
+    - alert: PodPendingLong
+      expr: kube_pod_status_phase{phase="Pending"} == 1
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Pod {{ $labels.pod }} stuck in Pending"
+
+  - name: system-alerts
+    rules:
+    # 7. API Server unreachable 
+    - alert: ApiServerDown
+      expr: up{job="kubernetes-apiservers"} == 0
+      for: 1m
+      labels:
+        severity: critical
+
+    # 8. Elasticsearch yellow/red 
+    - alert: ElasticsearchHealth
+      expr: elasticsearch_cluster_health_status{color=~"yellow|red"} == 1
+      for: 5m
+      labels:
+        severity: warning
+
+    # 9. Fluent Bit errors 
+    - alert: FluentBitErrors
+      expr: rate(fluentbit_output_errors_total[5m]) > 0
+      for: 1m
       labels:
         severity: warning

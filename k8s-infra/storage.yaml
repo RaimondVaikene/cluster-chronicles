@@ -9,13 +9,13 @@ spec:
   accessModes:
     - ReadWriteOnce
   hostPath:
-    path: "/data/jenkins-storage" # Minikube sisene tee
+    path: "/data/jenkins-storage" 
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: jenkins-pvc
-  namespace: app-space # MÄÄRAVALT OLULINE: peab olema app-space!
+  namespace: app-space 
 spec:
   storageClassName: standard
   accessModes:

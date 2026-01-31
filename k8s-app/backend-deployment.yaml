@@ -15,8 +15,8 @@ spec:
     spec:
       containers:
       - name: backend
-        image: backend:latest  # <--- Sinu Siliconi pilt
-        imagePullPolicy: IfNotPresent # <--- Ära unusta seda!
+        image: backend:latest  
+        imagePullPolicy: IfNotPresent 
         ports:
         - containerPort: 3000
         resources:
@@ -30,12 +30,12 @@ metadata:
   name: backend-service
   namespace: app-space
   labels:
-    app: backend        # See peab kindlasti olemas olema!
+    app: backend       
 spec:
   selector:
     app: backend
   ports:
-    - name: api-port    # <--- LISASIME SELLE REA (Pordi nimi)
+    - name: api-port   
       protocol: TCP
       port: 3000
       targetPort: 3000

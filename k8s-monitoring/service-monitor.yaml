@@ -4,15 +4,15 @@ metadata:
   name: backend-monitor
   namespace: monitoring
   labels:
-    release: mon             # <--- See on Pilet (Prometheus nõuab seda)
+    release: mon             
 spec:
   selector:
     matchLabels:
-      app: backend           # <--- See on Sihtmärk (Sinu Service silt)
+      app: backend           
   namespaceSelector:
     matchNames:
-    - app-space              # <--- Kus sihtmärk asub
+    - app-space              
   endpoints:
-  - port: api-port           # <--- See peab klappima Service pordi nimega
+  - port: api-port           
     path: /metrics
     interval: 15s
