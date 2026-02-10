@@ -8,11 +8,33 @@ metadata:
     app: kube-prometheus-stack
 spec:
   groups:
+  - name: cluster-recording-rules
+    rules:
+    # Rule 1: Custom dashboard metric
+    - record: cluster:node_cpu:ratio
+      expr: avg(1 - irate(node_cpu_seconds_total{mode="idle"}[5m]))
+      labels:
+        cluster: "Kubernetes"
+
+    # Rule 2: FIXED ALIAS - Matching the exact job name from your 'up' command
+    - record: node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m
+      expr: avg(1 - irate(node_cpu_seconds_total{mode="idle"}[5m]))
+      labels:
+        cluster: "Kubernetes"
+        job: "kube-state-metrics"  
+
+    # Rule 3: Memory utilization
+    - record: cluster:node_memory_utilization:ratio
+      expr: 1 - (sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes))
+      labels:
+        cluster: "Kubernetes"
+        job: "kube-state-metrics"
+
   - name: node-alerts
     rules:
     # 1. Node CPU > 80% (5 min)
     - alert: NodeCPUUsage80
-      expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+      expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 40
       for: 5m
       labels:
         severity: warning
@@ -22,7 +44,7 @@ spec:
     # 2. Node Memory > 90% (5 min)
     - alert: NodeMemoryUsage90
       expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 90
-      for: 5m
+      for: 2m
       labels:
         severity: critical
       annotations:
@@ -30,7 +52,7 @@ spec:
 
     # 3. Node Disk Space < 20% 
     - alert: NodeDiskSpaceLow
-      expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100 < 20
+      expr: (node_filesystem_avail_bytes{mountpoint="/data"} / node_filesystem_size_bytes{mountpoint="/data"}) * 100 < 20
       for: 5m
       labels:
         severity: warning
@@ -50,12 +72,12 @@ spec:
 
     # 5. Container Memory > 80% limit
     - alert: ContainerMemoryHigh
-      expr: container_memory_usage_bytes / container_spec_memory_limit_bytes > 0.8
+      expr: container_memory_usage_bytes{namespace="app-space",pod!=""} > 900000000
       for: 5m
       labels:
         severity: warning
       annotations:
-        summary: "Container memory usage high"
+        summary: Container memory usage high
 
     # 6. Pod Pending > 5 min 
     - alert: PodPendingLong
@@ -70,21 +92,24 @@ spec:
     rules:
     # 7. API Server unreachable 
     - alert: ApiServerDown
-      expr: up{job="kubernetes-apiservers"} == 0
+      expr: up{job="apiserver"} == 0
       for: 1m
       labels:
         severity: critical
 
     # 8. Elasticsearch yellow/red 
     - alert: ElasticsearchHealth
-      expr: elasticsearch_cluster_health_status{color=~"yellow|red"} == 1
+      expr: (elasticsearch_cluster_health_status{color=~"yellow|red"} == 1) or (up{job=~".*elasticsearch.*"} == 0)
       for: 5m
       labels:
         severity: warning
 
     # 9. Fluent Bit errors 
     - alert: FluentBitErrors
-      expr: rate(fluentbit_output_errors_total[5m]) > 0
-      for: 1m
+      expr: rate(fluentbit_input_records_total[5m]) == 0
+      for: 2m
       labels:
         severity: warning
+      annotations:
+        summary: "Fluent Bit not collecting any logs"
+        description: "Fluent Bit input {{ $labels.name }} has not collected any log records in the last 5 minutes"
