@@ -14,42 +14,45 @@ This project documents the successful migration of a legacy infrastructure (Fron
 
 ##  Project Structure
 
-📂 backend/
+1. The Application Layer (/frontend, /backend)
 
-Description: Node.js backend source code & Dockerfile.
+- The User Experience: A React-based frontend served via Nginx, optimized for high performance and low footprint.
 
-Role: Handles the business logic and API layer.
+- The Logic Engine: A Node.js API that manages data processing and serves as the gateway to the cluster's internal services.
 
-📂 frontend/
+- Containerization: Both are fully "Dockerized," ensuring the app runs exactly the same on a developer's laptop as it does in the production cluster.
 
-Description: React frontend source code, Nginx config & Dockerfile.
+2. The Automation Engine (/cicd)
 
-Role: The User Interface that communicates with the backend via Ingress.
+- The Pipeline: Powered by Jenkins, this layer implements "Continuous Integration." It monitors the source code repository (Gitea), automatically runs builds and tests, and updates the Kubernetes cluster whenever a change is approved.
 
-📂 cicd/
+- Benefit: Eliminates "human error" during deployments and speeds up the delivery of new features.
 
-Description: Jenkins pipelines and configuration.
+3. The Infrastructure Foundation (/k8s-infra, /k8s-app)
 
-Role: Automates the build, test, and deployment process (CI/CD).
+- Orchestration: Kubernetes (Minikube) manages the lifecycle of the containers—if a pod crashes, the infrastructure automatically restarts it (Self-Healing).
 
-📂 k8s-app/
+- Persistence: Uses Persistent Volumes (PVs) to ensure that logs, database files, and Jenkins data are never lost, even if the cluster is rebooted.
 
-Description: Application Manifests (Deployment, Service, Ingress).
+- Traffic Management: An Ingress Controller acts as the cluster's "Front Door," routing external web traffic to the correct internal services.
 
-Role: Defines how the apps run in the cluster and are exposed to the internet.
+4. The Observability Suite (/k8s-monitoring)
 
-📂 k8s-infra/
+- This is the "Control Room" of the project, divided into three critical areas:
 
-Description: Infrastructure Manifests (Namespaces, Storage, RBAC).
+- Metrics (Prometheus & Grafana): Provides real-time visual heatmaps and graphs of CPU, RAM, and network health.
 
-Role: The cluster foundation; handles namespaces, data persistence, and permissions.
+- Logging (EFK Stack): A centralized system (Elasticsearch, Fluent Bit, Kibana) that captures every line of text printed by every container, making troubleshooting near-instant.
 
-📂 k8s-monitoring/
+- Alerting: A proactive system that notifies administrators via Alertmanager if a node is running out of space or a service becomes unreachable.
 
-Description: Observability Manifests (Prometheus Rules, Fluent Bit Config).
+#### Key Technical Achievements
 
-Role: The "eyes and ears" of the system; handles metric-based alerts and log collection.
+- Zero-Downtime Migration: Moved a legacy VM-based workflow into a modern, declarative "Infrastructure as Code" (IaC) model.
 
+- Proactive Health Checks: Implemented custom Prometheus rules to catch "Silent Failures" before they affect the user.
+
+- Resource Optimization: Configured memory/CPU limits and requests to ensure the cluster remains stable under heavy stress tests.
 
 ##  Quick Start Guide
 
